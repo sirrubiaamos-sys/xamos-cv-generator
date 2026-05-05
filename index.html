@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>XAMOS CV GEN</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <div id="userGuide" class="user-guide" style="display: block;">
+            <h2>🎉 Welcome to XAMOS CV GEN!</h2>
+            <ul>
+                <li>📝 Form is pre-filled with sample. Edit as needed.</li>
+                <li>👁️ Click "Preview CV" to see A4 layout.</li>
+                <li>✏️ Select any text/element → customize color/font/size/bold/italic with knobs.</li>
+                <li>🖱️ Drag sections to reposition layout.</li>
+                <li>📥 "Download PDF" for professional CV.</li>
+                <li>➕ Add more experiences/education/languages.</li>
+            </ul>
+            <button onclick="document.getElementById('userGuide').style.display='none'; localStorage.setItem('guideSeen', 'true')">Got it! Start</button>
+        </div>
+        <header style="display: none;" id="mainHeader">
+            <div style="display: flex; align-items: center; justify-content: center; gap: 20px;">
+                <img src="xamos logo.png" alt="XAMOS Logo" style="width: 80px; height: 80px; border-radius: 50%;">
+                <div>
+                    <h1>XAMOS CV GEN</h1>
+                    <p>Generate your professional CV and download as PDF</p>
+                </div>
+            </div>
+        </header>
+
+        <div class="main-content">
+            <div class="form-section">
+                <h2>Fill Your CV Details</h2>
+                <form id="cvForm">
+                    <!-- Personal Info -->
+                    <div class="section">
+                        <h3>Personal Information</h3>
+                        <label>Full Name:</label>
+                        <input type="text" id="name" required>
+
+                        <label>Short Description:</label>
+                        <textarea id="description" rows="3" placeholder="A brief professional summary..."></textarea>
+
+                        <label>Photo:</label>
+                        <input type="file" id="photo" accept="image/*">
+                        <img id="photoPreview" class="photo-preview" style="display:none;">
+
+                        <label>Email:</label>
+                        <input type="email" id="email">
+
+                        <label>Phone:</label>
+                        <input type="tel" id="phone">
+
+                        <label>Location:</label>
+                        <input type="text" id="location">
+
+                        <label>Nationality:</label>
+                        <input type="text" id="nationality">
+
+                        <label>Religion:</label>
+                        <input type="text" id="religion">
+
+                        <label>References:</label>
+                        <div id="references">
+                            <div class="reference-entry">
+                                <input type="text" class="ref-name" placeholder="Name">
+                                <input type="text" class="ref-position" placeholder="Position">
+                                <input type="tel" class="ref-phone" placeholder="Phone">
+                                <input type="email" class="ref-email" placeholder="Email">
+                            </div>
+                        </div>
+                        <button type="button" id="addReference">+ Add Reference</button>
+
+                        <label>Languages:</label>
+                        <div id="languages">
+                            <div class="language-entry">
+                                <select class="lang-select">
+                                    <option>English</option>
+                                    <option>Spanish</option>
+                                    <option>French</option>
+                                    <option>German</option>
+                                    <option>Arabic</option>
+                                    <option>Chinese</option>
+                                    <option>Hindi</option>
+                                    <option>Other</option>
+                                </select>
+                                <input type="text" class="lang-level" placeholder="Level (e.g., Fluent)">
+                            </div>
+                        </div>
+                        <button type="button" id="addLanguage">+ Add Language</button>
+                    </div>
+
+                    <!-- Experience -->
+                    <div class="section">
+                        <h3>Experience</h3>
+                        <div id="experiences">
+                            <div class="experience-entry">
+                                <input type="text" placeholder="Job Title" class="exp-title">
+                                <input type="text" placeholder="Company" class="exp-company">
+                                <input type="text" placeholder="Duration (e.g., 2020 - Present)" class="exp-duration">
+                                <textarea placeholder="Description" class="exp-desc" rows="2"></textarea>
+                            </div>
+                        </div>
+                        <button type="button" id="addExperience">+ Add Experience</button>
+                    </div>
+
+                    <!-- Education -->
+                    <div class="section">
+                        <h3>Education</h3>
+                        <div id="educations">
+                            <div class="education-entry">
+                                <input type="text" placeholder="Degree" class="edu-degree">
+                                <input type="text" placeholder="Institution" class="edu-institution">
+                                <input type="text" placeholder="Duration (e.g., 2016 - 2020)" class="edu-duration">
+                            </div>
+                        </div>
+                        <button type="button" id="addEducation">+ Add Education</button>
+                    </div>
+
+                    <!-- Vision -->
+                    <div class="section">
+                        <h3>Vision</h3>
+                        <textarea id="vision" rows="4" placeholder="Your professional vision or career goals..."></textarea>
+                    </div>
+
+                    <button type="button" id="previewBtn">Preview CV</button>
+                    <button type="button" id="downloadBtn" style="display:none;">Download PDF</button>
+                </form>
+            </div>
+
+            <!-- CV Preview -->
+            <div class="preview-section" id="previewSection" style="display:none;">
+                <h2>CV Preview</h2>
+                <div id="cvPreview" class="cv-preview">
+                    <!-- CV will be rendered here -->
+                </div>
+                <div id="customizer" class="customizer-panel">
+                    <h3>Customize CV Design</h3>
+                    <div class="customizer-group">
+                        <label>CV Photo Upload:</label>
+                        <input type="file" id="cvPhotoUpload" accept="image/*">
+                    </div>
+                    <div class="customizer-group">
+                        <label>Photo Shape:</label>
+                        <select id="photoShape">
+                            <option value="50%">Circle</option>
+                            <option value="0">Square</option>
+                            <option value="20px">Rounded</option>
+                            <option value="0">None</option>
+                        </select>
+                    </div>
+                    <div class="customizer-group">
+                        <label>Sidebar Color Start:</label>
+                        <input type="color" id="sidebarStart" value="#667eea">
+                    </div>
+                    <div class="customizer-group">
+                        <label>Sidebar Color End:</label>
+                        <input type="color" id="sidebarEnd" value="#764ba2">
+                    </div>
+                    <div class="customizer-group">
+                        <label>Primary Accent:</label>
+                        <input type="color" id="primaryColor" value="#667eea">
+                    </div>
+                    <div class="customizer-group">
+                        <label>Text Primary:</label>
+                        <input type="color" id="textPrimary" value="#333333">
+                    </div>
+                    <div class="customizer-group">
+                        <label>Font Family:</label>
+                        <select id="fontFamily">
+                            <option value="'Segoe UI', sans-serif">Segoe UI</option>
+                            <option value="Arial, sans-serif">Arial</option>
+                            <option value="'Times New Roman', serif">Times</option>
+                            <option value="Helvetica, sans-serif">Helvetica</option>
+                            <option value="Courier, monospace">Courier</option>
+                        </select>
+                    </div>
+                    <div class="customizer-group">
+                        <label>Font Size (px):</label>
+                        <input type="range" id="fontSize" min="12" max="24" value="16">
+                        <span id="fontSizeValue">16px</span>
+                    </div>
+                    <div class="customizer-group">
+                        <label>Click on CV element to customize:</label>
+                        <div id="selectedInfo" style="color: #667eea; font-weight: bold;">No element selected</div>
+                        <input type="color" id="targetedColor" value="#333">
+                        <label for="targetedColor">Selected Color</label>
+                        <input type="range" id="targetedSize" min="12" max="48" value="16">
+                        <label for="targetedSize">Size</label>
+                        <label><input type="checkbox" id="targetedBold"> Bold</label>
+                        <label><input type="checkbox" id="targetedItalic"> Italic</label>
+                        <select id="targetedFont">
+                            <option value="'Segoe UI', sans-serif">Segoe UI</option>
+                            <option value="Arial, sans-serif">Arial</option>
+                            <option value="'Times New Roman', serif">Times</option>
+                            <option value="Helvetica, sans-serif">Helvetica</option>
+                            <option value="Georgia, serif">Georgia</option>
+                        </select>
+                        <label for="targetedFont">Font</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
